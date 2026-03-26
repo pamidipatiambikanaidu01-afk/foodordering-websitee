@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Food Ordering Website</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+color:white;
+background-image:url("https://images.unsplash.com/photo-1504674900247-0877df9cc836");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+header{
+background:rgba(0,0,0,0.85);
+text-align:center;
+padding:20px;
+font-size:30px;
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+padding:20px;
+}
+
+.food{
+background:rgba(0,0,0,0.7);
+width:250px;
+margin:15px;
+border-radius:10px;
+text-align:center;
+padding:15px;
+}
+
+.food img{
+width:100%;
+height:150px;
+border-radius:10px;
+object-fit:cover;
+}
+
+button{
+background:#ff4d4d;
+color:white;
+border:none;
+padding:10px 15px;
+cursor:pointer;
+border-radius:5px;
+}
+
+button:hover{
+background:#e60000;
+}
+
+#cart{
+background:rgba(0,0,0,0.85);
+margin:20px;
+padding:20px;
+border-radius:10px;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:5px 0;
+}
+
+form{
+background:rgba(0,0,0,0.85);
+margin:20px;
+padding:20px;
+border-radius:10px;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:5px;
+}
+
+#bill{
+display:none;
+background:rgba(0,0,0,0.85);
+margin:20px;
+padding:20px;
+border-radius:10px;
+}
+
+#tracking{
+display:none;
+background:rgba(0,0,0,0.85);
+margin:20px;
+padding:20px;
+border-radius:10px;
+text-align:center;
+}
+
+.progress{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.step{
+background:#ccc;
+padding:10px;
+border-radius:5px;
+}
+
+.step.active{
+background:green;
+color:white;
+}
+
+</style>
+
+<script>
+
+let cart=[];
+let total=0;
+
+function addToCart(item,price){
+cart.push({name:item,price:price});
+total+=price;
+updateCart();
+}
+
+function removeItem(index){
+total-=cart[index].price;
+cart.splice(index,1);
+updateCart();
+}
+
+function updateCart(){
+
+let cartHTML="";
+
+cart.forEach((item,index)=>{
+cartHTML+=`
+<div class="cart-item">
+${item.name} - ₹${item.price}
+<button onclick="removeItem(${index})">❌</button>
+</div>
+`;
+});
+
+if(cart.length==0){
+cartHTML="No items added";
+}
+
+document.getElementById("cartItems").innerHTML=cartHTML;
+document.getElementById("total").innerHTML="Total: ₹"+total;
+document.getElementById("count").innerHTML=cart.length;
+
+}
+
+function placeOrder(event){
+
+event.preventDefault();
+
+if(cart.length==0){
+alert("Please add items to cart");
+return;
+}
+
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let address=document.getElementById("address").value;
+
+let orderID="FD"+Math.floor(Math.random()*10000);
+
+document.getElementById("orderID").innerText=orderID;
+
+document.getElementById("customer").innerHTML=
+"<b>Name:</b> "+name+
+"<br><b>Phone:</b> "+phone+
+"<br><b>Address:</b> "+address;
+
+let bill="";
+
+cart.forEach(item=>{
+bill+=item.name+" - ₹"+item.price+"<br>";
+});
+
+bill+="<br><b>Total: ₹"+total+"</b>";
+
+document.getElementById("billDetails").innerHTML=bill;
+
+document.getElementById("bill").style.display="block";
+document.getElementById("tracking").style.display="block";
+
+let time=Math.floor(Math.random()*20)+20;
+
+alert("Order Placed! Order ID: "+orderID+" | Delivery in "+time+" minutes");
+
+setTimeout(()=>{
+document.getElementById("s2").classList.add("active");
+document.getElementById("status").innerText="Preparing Food 🍳";
+},3000);
+
+setTimeout(()=>{
+document.getElementById("s3").classList.add("active");
+document.getElementById("status").innerText="Out for Delivery 🚴";
+},6000);
+
+setTimeout(()=>{
+document.getElementById("s4").classList.add("active");
+document.getElementById("status").innerText="Delivered ✅";
+},9000);
+
+cart=[];
+total=0;
+updateCart();
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<header>
+🍔 Food Ordering Website | Cart 🛒 (<span id="count">0</span>)
+</header>
+
+<div class="container">
+
+<div class="food">
+<img src="pizza.jpeg">
+<h3>Pizza</h3>
+<p>₹200</p>
+<button onclick="addToCart('Pizza',200)">Add to Cart</button>
+</div>
+
+<div class="food">
+<img src="burger.jpeg">
+<h3>Burger</h3>
+<p>₹120</p>
+<button onclick="addToCart('Burger',120)">Add to Cart</button>
+</div>
+
+<div class="food">
+<img src="biryani.jpeg">
+<h3>Biryani</h3>
+<p>₹250</p>
+<button onclick="addToCart('Biryani',250)">Add to Cart</button>
+</div>
+
+<div class="food">
+<img src="frenchfries.jpg">
+<h3>French Fries</h3>
+<p>₹100</p>
+<button onclick="addToCart('Fries',100)">Add to Cart</button>
+</div>
+
+</div>
+
+<div id="cart">
+<h2>Your Cart</h2>
+<div id="cartItems">No items added</div>
+<h3 id="total">Total: ₹0</h3>
+</div>
+
+<form onsubmit="placeOrder(event)">
+
+<h2>Order Form</h2>
+
+<input type="text" id="name" placeholder="Your Name" required>
+<input type="text" id="phone" placeholder="Phone Number" required>
+<textarea id="address" placeholder="Delivery Address" required></textarea>
+
+<button type="submit">Place Order</button>
+
+</form>
+
+<div id="bill">
+<h2>🧾 Order Bill</h2>
+<p><b>Order ID:</b> <span id="orderID"></span></p>
+<div id="billDetails"></div>
+</div>
+
+<div id="tracking">
+
+<h2>🚚 Order Tracking</h2>
+
+<p id="customer"></p>
+
+<div class="progress">
+<div class="step active" id="s1">Order Placed</div>
+<div class="step" id="s2">Preparing</div>
+<div class="step" id="s3">Out for Delivery</div>
+<div class="step" id="s4">Delivered</div>
+</div>
+
+<p id="status">Order Placed</p>
+
+</div>
+
+</body>
+</html>
